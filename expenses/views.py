@@ -10,12 +10,18 @@ from .serializers import ExpenseSerializer
 def expense_list(request):
     
     if request.method == 'GET':
-        category = request.query_params.get('category', None)
+        expenses = Expense.objects.all()
         
+        category = request.query_params.get('category', None)
+        max_amount = request.query_params.get('max_amount', None)
+        min_amount = request.query_params.get('min_amount', None)
+
         if category:
             expenses = Expense.objects.filter(category__icontains=category)
-        else:
-            expenses = Expense.objects.all()
+        if max_amount:
+            expenses = expenses.filter(amount__lte=max_amount)
+        if min_amount:
+            expenses = expenses.filter(amount__gte=min_amount)
             
         serializer = ExpenseSerializer(expenses, many=True)
         return Response(serializer.data)
