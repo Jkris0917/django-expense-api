@@ -10,7 +10,13 @@ from .serializers import ExpenseSerializer
 def expense_list(request):
     
     if request.method == 'GET':
-        expenses = Expense.objects.all()
+        category = request.query_params.get('category', None)
+        
+        if category:
+            expenses = Expense.objects.filter(category__icontains=category)
+        else:
+            expenses = Expense.objects.all()
+            
         serializer = ExpenseSerializer(expenses, many=True)
         return Response(serializer.data)
     
@@ -58,3 +64,4 @@ def summary(request):
             "total_amount": expenses.aggregate(total=Sum('amount'))['total'] or 0,
             "by_category": list(by_category)
         })
+        
